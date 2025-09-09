@@ -71,6 +71,9 @@ pub async fn handle_minidump_request(
                 let mut reader = pin!(StreamReader::new(stream));
                 let mut writer = BufWriter::new(file);
                 tokio::io::copy(&mut reader, &mut writer).await?;
+                writer.flush().await?;
+                let file = writer.into_inner();
+                file.sync_data().await?;
 
                 minidump = Some(temp_path)
             }
